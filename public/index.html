@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Tracker Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Ambient Glow Orbs untuk Efek Glassmorphism -->
+  <div class="bg-orb orb-gold" aria-hidden="true"></div>
+  <div class="bg-orb orb-slate" aria-hidden="true"></div>
+
+  <!-- Top Navigation & User Cluster -->
+  <header class="navbar glass-surface">
+    <div class="container navbar-content">
+      <div class="brand">
+        <span class="brand-badge">AT</span>
+        <div>
+          <h1 class="brand-title">Asset Tracker Journal</h1>
+          <p class="brand-subtitle">Daftar Asset Management</p>
+        </div>
+      </div>
+
+      <div class="navbar-right">
+        <div id="asyncStatus" class="status-pill status-idle" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="asyncStatusText">Online</span>
+        </div>
+
+        <div id="userNavCluster" class="user-nav-cluster hidden">
+          <!-- Tombol Reusable Premium: penawaran / pending / status + sisa waktu -->
+          <button type="button" id="btnPremium" class="btn btn-sm btn-premium-trigger hidden">
+            Upgrade Premium
+          </button>
+
+          <button type="button" id="btnProfile" class="profile-trigger" title="Pengaturan Profil &amp; Avatar">
+            <span id="navAvatar" class="avatar-circle">U</span>
+            <span id="navUserName" class="profile-trigger-name">-</span>
+            <span id="navRoleBadge" class="role-badge role-free">FREE</span>
+          </button>
+
+          <button type="button" id="btnLogout" class="btn btn-outline btn-sm">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Loading Sesi Awal -->
+    <div id="sessionLoader" class="glass-panel loader-container">
+      <div class="spinner"></div>
+      <p>Memverifikasi sesi pengguna...</p>
+    </div>
+
+    <!-- ==================== MODE USER (FREE & PREMIUM) ==================== -->
+    <div id="userWorkspace" class="hidden">
+      <!-- Banner Kuota Khusus FREE -->
+      <section id="quotaBanner" class="quota-banner hidden" aria-label="Informasi Kuota Jurnal">
+        <div class="quota-info">
+          <strong id="quotaBannerTitle" class="quota-title">Kuota Jurnal FREE: 0 / 10</strong>
+          <span id="quotaBannerDesc" class="quota-desc">Tingkatkan ke Premium untuk jurnal tanpa batas, analitik DCA, dan export CSV.</span>
+        </div>
+        <div class="quota-meter">
+          <div class="quota-track" aria-hidden="true">
+            <div id="quotaFill" class="quota-fill" style="width: 0%;"></div>
+          </div>
+          <button type="button" id="quotaUpgradeBtn" class="btn btn-primary btn-sm">
+            Lihat Premium
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab Switcher & Export CSV -->
+      <div id="workspaceTabs" class="workspace-tabs-bar">
+        <div class="tabs-group" role="tablist">
+          <button type="button" id="tabJournalsBtn" class="tab-btn active" role="tab" aria-selected="true">
+            Jurnal &amp; CRUD
+          </button>
+          <button type="button" id="tabAnalyticsBtn" class="tab-btn" role="tab" aria-selected="false">
+            Summary Analytics
+            <span id="analyticsLockBadge" class="pro-badge hidden">PRO</span>
+          </button>
+        </div>
+
+        <div class="tabs-actions">
+          <button type="button" id="btnExportCsv" class="btn btn-outline btn-sm">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: JURNAL & CRUD -->
+      <section id="journalView">
+        <!-- Summary Cards (4 Kolom termasuk Spot Buy) -->
+        <section class="stats-grid" aria-label="Ringkasan Portofolio">
+          <article class="stat-card glass-panel">
+            <span class="stat-label">Total Jurnal Aset</span>
+            <strong id="statTotalEntries" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card glass-panel">
+            <span class="stat-label">Spot Buy</span>
+            <strong id="statSpotCount" class="stat-value text-gold">0</strong>
+          </article>
+          <article class="stat-card glass-panel">
+            <span class="stat-label">Posisi Long</span>
+            <strong id="statLongCount" class="stat-value text-emerald">0</strong>
+          </article>
+          <article class="stat-card glass-panel">
+            <span class="stat-label">Posisi Short</span>
+            <strong id="statShortCount" class="stat-value text-rose">0</strong>
+          </article>
+        </section>
+
+        <!-- Workspace Grid: Form Input (Kiri) & Data Table (Kanan) -->
+        <div class="workspace-grid">
+          <!-- Panel Kiri: Form Tambah & Edit -->
+          <section class="panel glass-panel form-panel">
+            <div class="panel-header">
+              <h2 id="formTitle" class="panel-title">Catat Aset Baru</h2>
+              <span id="formModeBadge" class="mode-badge">CREATE MODE</span>
+            </div>
+
+            <form id="tradeForm" novalidate>
+              <input type="hidden" id="entryId" name="entryId" />
+
+              <div class="form-group">
+                <label for="assetTicker">Nama / Ticker Aset <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="assetTicker"
+                  name="assetTicker"
+                  placeholder="Contoh: NVDA, BTCUSDT, XAUUSD"
+                  maxlength="20"
+                  autocomplete="off"
+                  required
+                />
+                <small id="errorTicker" class="error-msg" aria-live="polite"></small>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="assetClass">Kategori Aset <span class="required">*</span></label>
+                  <select id="assetClass" name="categoryId" required>
+                    <option value="">Memuat kategori...</option>
+                  </select>
+                  <small id="errorClass" class="error-msg" aria-live="polite"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="positionType">Tipe Transaksi <span class="required">*</span></label>
+                  <select id="positionType" name="positionType" required>
+                    <option value="SPOT_BUY">SPOT BUY</option>
+                    <option value="LONG">LONG</option>
+                    <option value="SHORT">SHORT</option>
+                  </select>
+                  <small id="errorPositionType" class="error-msg" aria-live="polite"></small>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="entryPrice">Harga Entry <span class="required">($)</span></label>
+                  <input
+                    type="number"
+                    id="entryPrice"
+                    name="entryPrice"
+                    step="any"
+                    min="0.0001"
+                    placeholder="120.50"
+                    required
+                  />
+                  <small id="errorPrice" class="error-msg" aria-live="polite"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="confidenceScore">Keyakinan <span class="required">(%)</span></label>
+                  <input
+                    type="number"
+                    id="confidenceScore"
+                    name="confidenceScore"
+                    min="1"
+                    max="100"
+                    step="1"
+                    placeholder="85"
+                    required
+                  />
+                  <small id="errorConfidence" class="error-msg" aria-live="polite"></small>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="strategyNote">Catatan &amp; Alasan Entry</label>
+                <textarea
+                  id="strategyNote"
+                  name="strategyNote"
+                  rows="3"
+                  maxlength="2000"
+                  placeholder="Contoh: Akumulasi spot saat koreksi menyentuh area support mingguan..."
+                ></textarea>
+                <small id="errorStrategyNote" class="error-msg" aria-live="polite"></small>
+              </div>
+
+              <div id="formAlert" class="alert-banner hidden" role="alert"></div>
+
+              <div class="form-actions">
+                <button type="submit" id="submitBtn" class="btn btn-primary">
+                  Simpan ke Jurnal
+                </button>
+                <button type="button" id="cancelEditBtn" class="btn btn-ghost hidden">
+                  Batal Edit
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Panel Kanan: Daftar Jurnal & Filter -->
+          <section class="panel glass-panel table-panel">
+            <div class="panel-header table-toolbar">
+              <div>
+                <h2 class="panel-title">Daftar Jurnal Aset</h2>
+                <p class="panel-subtitle">Riwayat akumulasi spot dan posisi aktif Anda</p>
+              </div>
+              <button type="button" id="btnResetFilters" class="btn btn-ghost btn-sm">
+                Reset Filter
+              </button>
+            </div>
+
+            <!-- Toolbar Filter Ringkas: Search, Kategori, Tipe & Toggle Sort Panah -->
+            <div class="filter-bar">
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Cari ticker atau catatan..."
+                aria-label="Cari jurnal"
+              />
+              <select id="filterCategory" aria-label="Filter kategori">
+                <option value="">Semua Kategori</option>
+              </select>
+              <select id="filterPositionType" aria-label="Filter tipe posisi">
+                <option value="">Semua Tipe</option>
+                <option value="SPOT_BUY">SPOT BUY</option>
+                <option value="LONG">LONG</option>
+                <option value="SHORT">SHORT</option>
+              </select>
+              <button
+                type="button"
+                id="sortOrderBtn"
+                class="sort-arrow-btn"
+                data-order="desc"
+                data-tooltip="Descending"
+                aria-label="Urutan Descending"
+              >
+                <svg class="sort-arrow-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <polyline points="6 13 12 19 18 13"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <div id="tableLoader" class="loader-container hidden">
+              <div class="spinner"></div>
+              <p id="loaderMessage">Memuat jurnal aset...</p>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Aset</th>
+                    <th>Kategori</th>
+                    <th>Tipe</th>
+                    <th>Harga Entry</th>
+                    <th>Keyakinan</th>
+                    <th>Catatan</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="journalTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="emptyState" class="empty-state hidden">
+              <p class="empty-title">Belum ada jurnal aset tercatat</p>
+              <p class="empty-desc">Tambahkan transaksi Spot Buy, Long, atau Short melalui formulir di samping, atau ubah filter pencarian.</p>
+            </div>
+
+            <div id="journalPagination" class="pagination-bar hidden">
+              <span id="journalPaginationInfo">Menampilkan 0 data</span>
+              <div class="pagination-controls">
+                <button type="button" id="journalPrevBtn" class="btn btn-outline btn-sm">Sebelumnya</button>
+                <span id="journalPageLabel" class="pagination-page">1 / 1</span>
+                <button type="button" id="journalNextBtn" class="btn btn-outline btn-sm">Berikutnya</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- TAB 2: SUMMARY ANALYTICS -->
+      <section id="analyticsView" class="hidden">
+        <!-- Lock State untuk User FREE -->
+        <div id="analyticsLockCard" class="glass-panel analytics-lock-card hidden">
+          <div class="lock-emblem">PRO</div>
+          <h2 class="panel-title">Summary Analytics &amp; Export CSV</h2>
+          <p class="empty-desc" style="max-width: 520px;">
+            Buka analisis DCA average otomatis, perbandingan harga pasar dummy ($100–$200),
+            ROI%, distribusi kategori, bucket keyakinan, dan tren 6 bulan terakhir.
+          </p>
+          <button type="button" id="analyticsUpgradeBtn" class="btn btn-primary" style="flex: none; padding: 0.7rem 1.5rem;">
+            Upgrade ke Premium
+          </button>
+        </div>
+
+        <!-- Konten Analytics untuk User PREMIUM -->
+        <div id="analyticsContent" class="hidden">
+          <section class="stats-grid" aria-label="KPI Analitik">
+            <article class="stat-card glass-panel">
+              <span class="stat-label">Rata-rata ROI (vs Pasar Dummy)</span>
+              <strong id="anaAvgRoi" class="stat-value text-gold">0.00%</strong>
+            </article>
+            <article class="stat-card glass-panel">
+              <span class="stat-label">Grup Aset DCA</span>
+              <strong id="anaTotalGroups" class="stat-value">0</strong>
+            </article>
+            <article class="stat-card glass-panel">
+              <span class="stat-label">Gain / Loss / BE</span>
+              <strong id="anaWLSummary" class="stat-value text-emerald">0 / 0 / 0</strong>
+            </article>
+            <article class="stat-card glass-panel">
+              <span class="stat-label">Rata-rata Keyakinan</span>
+              <strong id="anaAvgConfidence" class="stat-value">0%</strong>
+            </article>
+          </section>
+
+          <div id="performerHighlights" class="performer-highlight">
+            <div class="performer-card glass-panel">
+              <div>
+                <span class="stat-label">Performa Terbaik</span>
+                <div id="anaBestTicker" class="ticker-cell">-</div>
+              </div>
+              <strong id="anaBestRoi" class="mono text-emerald">-</strong>
+            </div>
+            <div class="performer-card glass-panel">
+              <div>
+                <span class="stat-label">Performa Terendah</span>
+                <div id="anaWorstTicker" class="ticker-cell">-</div>
+              </div>
+              <strong id="anaWorstRoi" class="mono text-rose">-</strong>
+            </div>
+          </div>
+
+          <section class="panel glass-panel" style="margin-top: 1.25rem;">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">DCA Average &amp; Perbandingan Harga Pasar Dummy</h2>
+                <p class="panel-subtitle">Dikelompokkan per Ticker &amp; Arah Posisi (BULLISH: SPOT_BUY/LONG, BEARISH: SHORT)</p>
+              </div>
+              <button type="button" id="btnRefreshAnalytics" class="btn btn-outline btn-sm">
+                Muat Ulang
+              </button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Arah</th>
+                    <th>Entri</th>
+                    <th>Avg Entry ($)</th>
+                    <th>Harga Dummy ($)</th>
+                    <th>Selisih ($)</th>
+                    <th>ROI %</th>
+                    <th>vs Pasar %</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="analyticsGroupsBody"></tbody>
+              </table>
+            </div>
+            <div id="analyticsEmptyState" class="empty-state hidden">
+              <p class="empty-title">Belum ada data untuk dianalisis</p>
+              <p class="empty-desc">Catat minimal 1 jurnal aset agar perhitungan DCA dan tren tampil di sini.</p>
+            </div>
+          </section>
+
+          <div class="analytics-subgrid">
+            <section class="panel glass-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Distribusi Kategori</h3>
+              </div>
+              <div id="anaCategoryBars" class="bar-list"></div>
+            </section>
+
+            <section class="panel glass-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Bucket Keyakinan</h3>
+              </div>
+              <div id="anaBucketBars" class="bar-list"></div>
+            </section>
+
+            <section class="panel glass-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Keyakinan per Tipe</h3>
+              </div>
+              <div id="anaTypeConfidenceBars" class="bar-list"></div>
+            </section>
+          </div>
+
+          <section class="panel glass-panel" style="margin-top: 1.25rem;">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Tren Jurnal 6 Bulan Terakhir</h3>
+                <p class="panel-subtitle">Jumlah entri baru yang dicatat per bulan</p>
+              </div>
+            </div>
+            <div id="anaTrendChart" class="trend-chart"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== MODE ADMIN (OPERASIONAL USER ONLY) ==================== -->
+    <section id="adminSection" class="hidden" aria-label="Panel Operasional Admin">
+      <div class="panel glass-panel">
+        <div class="panel-header table-toolbar">
+          <div>
+            <h2 class="panel-title">Panel Operasional Pengguna</h2>
+            <p class="panel-subtitle">Kelola nama akun, reset password, dan tier langganan (FREE &harr; PREMIUM).</p>
+          </div>
+          <span class="admin-header-note">Isolasi Keamanan: Tanpa Akses Jurnal / Analitik</span>
+        </div>
+
+        <div class="admin-toolbar" style="margin-bottom: 1.15rem;">
+          <input
+            type="search"
+            id="adminSearchInput"
+            class="search-input"
+            placeholder="Cari nama atau email..."
+            aria-label="Cari user"
+          />
+          <select id="adminRoleFilter" class="filter-select" aria-label="Filter role user">
+            <option value="">Semua Role</option>
+            <option value="FREE">FREE</option>
+            <option value="PREMIUM">PREMIUM</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+          <button type="button" id="btnRefreshAdminUsers" class="btn btn-outline btn-sm">
+            Muat Ulang
+          </button>
+        </div>
+
+        <div id="adminTableLoader" class="loader-container hidden">
+          <div class="spinner"></div>
+          <p>Memuat daftar pengguna...</p>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pengguna</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Sisa Premium</th>
+                <th>Terdaftar</th>
+                <th class="text-right">Aksi Operasional</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+
+        <div id="adminEmptyState" class="empty-state hidden">
+          <p class="empty-title">Tidak ada pengguna ditemukan</p>
+          <p class="empty-desc">Coba ubah kata kunci pencarian atau filter role.</p>
+        </div>
+
+        <div id="adminPagination" class="pagination-bar hidden">
+          <span id="adminPaginationInfo">Menampilkan 0 pengguna</span>
+          <div class="pagination-controls">
+            <button type="button" id="adminPrevBtn" class="btn btn-outline btn-sm">Sebelumnya</button>
+            <span id="adminPageLabel" class="pagination-page">1 / 1</span>
+            <button type="button" id="adminNextBtn" class="btn btn-outline btn-sm">Berikutnya</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Progress Card (Pojok Kiri Bawah — Gold-Emerald) -->
+  <div id="progressCard" class="progress-card hidden" role="status" aria-live="polite">
+    <div id="progressCardTitle" class="progress-card-title">Memproses...</div>
+    <div class="progress-card-meta">
+      <span id="progressCardLabel">Status</span>
+      <span id="progressCardPercent">0%</span>
+    </div>
+    <div class="progress-bar-track">
+      <div id="progressCardFill" class="progress-bar-fill"></div>
+    </div>
+    <div id="progressCardStatus" class="progress-card-status">Mohon tunggu sebentar...</div>
+  </div>
+
+  <!-- Wadah Toast Notification (Pojok Kanan Bawah) -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- 1. Modal Detail Catatan & Tanggal -->
+  <dialog id="noteModal" class="glass-modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="modalAssetTitle" class="modal-title">Detail Catatan Aset</h3>
+        <span id="modalNoteDate" class="modal-date">Dicatat pada: -</span>
+      </div>
+      <button type="button" id="closeModalBtn" class="btn-close-modal" aria-label="Tutup modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="modalNoteContent" class="modal-note-text"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="closeModalFooterBtn" class="btn btn-outline">Tutup</button>
+    </div>
+  </dialog>
+
+  <!-- 2. Modal Profil & Upload Avatar -->
+  <dialog id="profileModal" class="glass-modal glass-modal-lg">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">Profil &amp; Foto Avatar</h3>
+        <span id="profileModalMeta" class="modal-date">-</span>
+      </div>
+      <button type="button" class="btn-close-modal" data-close-dialog="profileModal" aria-label="Tutup modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="avatar-editor">
+          <div id="profileAvatarPreview" class="avatar-circle avatar-lg">U</div>
+          <div class="avatar-editor-actions">
+            <label for="avatarFileInput">Ganti Foto Profil (Multer)</label>
+            <input type="file" id="avatarFileInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+            <small class="file-hint">Format: JPG, JPEG, PNG, WEBP. Maksimal 2 MB.</small>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" id="btnUploadAvatar" class="btn btn-primary btn-sm" style="flex: none;">
+                Upload Avatar
+              </button>
+              <button type="button" id="btnDeleteAvatar" class="btn btn-danger btn-sm hidden">
+                Hapus Avatar
+              </button>
+            </div>
+            <small id="errorAvatar" class="error-msg" aria-live="polite"></small>
+          </div>
+        </div>
+
+        <hr class="modal-divider" />
+
+        <form id="profileNameForm" novalidate>
+          <div class="form-group">
+            <label for="profileNameInput">Nama Tampilan <span class="required">*</span></label>
+            <input type="text" id="profileNameInput" maxlength="100" required />
+            <small id="errorProfileName" class="error-msg" aria-live="polite"></small>
+          </div>
+
+          <div id="profileAlert" class="alert-banner hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" id="btnSaveProfileName" class="btn btn-primary">
+              Simpan Perubahan Nama
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-dialog="profileModal">Tutup</button>
+    </div>
+  </dialog>
+
+  <!-- 3. Reusable Modal Premium (Penawaran / Pending / Status Aktif + Sisa Waktu) -->
+  <dialog id="upgradeModal" class="glass-modal glass-modal-lg">
+    <div class="modal-header">
+      <div>
+        <h3 id="upgradeModalTitle" class="modal-title">Paket Premium</h3>
+        <span id="upgradeModalSubtitle" class="modal-date">Ringkasan status &amp; pembayaran langganan (USD)</span>
+      </div>
+      <button type="button" class="btn-close-modal" data-close-dialog="upgradeModal" aria-label="Tutup modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="upgradeAlert" class="alert-banner hidden" role="alert"></div>
+
+      <!-- Loading state saat fetch /api/payments/me -->
+      <div id="premiumLoadingState" class="loader-container hidden">
+        <div class="spinner"></div>
+        <p>Memeriksa status langganan...</p>
+      </div>
+
+      <!-- State A: FREE tanpa transaksi pending -> Penawaran Checkout -->
+      <div id="premiumOfferState" class="modal-section hidden">
+        <div class="premium-hero-card">
+          <div>
+            <strong style="font-size: 1rem;">Asset Tracker PRO</strong>
+            <p class="file-hint">Pembayaran simulasi (dummy) dalam mata uang USD.</p>
+          </div>
+          <div class="premium-price">
+            <span id="offerPriceText">$5</span>
+            <small id="offerDurationText">/ 30 hari</small>
+          </div>
+        </div>
+
+        <ul class="benefit-list">
+          <li>Jurnal aset <strong>tanpa batas</strong> (bebas kuota 10 entri).</li>
+          <li>Summary Analytics lengkap (DCA average, ROI%, selisih vs harga pasar dummy).</li>
+          <li>Distribusi kategori, bucket keyakinan, dan tren 6 bulan.</li>
+          <li>Export laporan jurnal ke <strong>CSV</strong> (anti formula injection).</li>
+        </ul>
+
+        <form id="checkoutForm" novalidate>
+          <div class="form-group">
+            <label for="paymentMethodSelect">Metode Pembayaran Dummy</label>
+            <select id="paymentMethodSelect" required>
+              <option value="QRIS">QRIS Instant</option>
+              <option value="VIRTUAL_ACCOUNT">Virtual Account</option>
+              <option value="EWALLET">E-Wallet</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="btnStartCheckout" class="btn btn-primary">
+              Buat Transaksi Upgrade
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- State B: FREE dengan transaksi PENDING -> Lanjutkan / Batalkan -->
+      <div id="premiumPendingState" class="modal-section hidden">
+        <div class="premium-hero-card state-pending">
+          <div>
+            <strong style="color: #fde68a;">Menunggu Konfirmasi Pembayaran</strong>
+            <p class="file-hint">Selesaikan atau batalkan transaksi ini untuk menghindari double order.</p>
+          </div>
+          <span class="role-badge role-premium">PENDING</span>
+        </div>
+
+        <div class="detail-kv-grid">
+          <div class="detail-kv">
+            <span>Kode Order</span>
+            <strong id="pendingOrderCode">-</strong>
+          </div>
+          <div class="detail-kv">
+            <span>Total Tagihan</span>
+            <strong id="pendingAmount">$5.00</strong>
+          </div>
+          <div class="detail-kv">
+            <span>Metode</span>
+            <strong id="pendingMethod">-</strong>
+          </div>
+          <div class="detail-kv">
+            <span>Dibuat Pada</span>
+            <strong id="pendingCreatedAt">-</strong>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btnConfirmPayment" class="btn btn-emerald" style="flex: 1;">
+            Konfirmasi Bayar Sekarang
+          </button>
+          <button type="button" id="btnCancelPayment" class="btn btn-danger">
+            Batalkan
+          </button>
+        </div>
+      </div>
+
+      <!-- State C: PREMIUM Aktif -> Status & Sisa Waktu -->
+      <div id="premiumActiveState" class="modal-section hidden">
+        <div class="premium-hero-card state-active">
+          <div>
+            <strong style="color: #6ee7b7; font-size: 1.05rem;">Status Premium Aktif</strong>
+            <p class="file-hint">Seluruh fitur tanpa batas, Analytics, dan Export CSV telah terbuka.</p>
+          </div>
+          <span class="role-badge role-premium">PREMIUM</span>
+        </div>
+
+        <div class="detail-kv-grid">
+          <div class="detail-kv">
+            <span>Sisa Waktu Aktif</span>
+            <strong id="activeRemainingTime" class="text-gold">-</strong>
+          </div>
+          <div class="detail-kv">
+            <span>Berlaku Hingga</span>
+            <strong id="activeExpiresAt">-</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riwayat Pembayaran Singkat -->
+      <div id="paymentHistorySection" class="hidden">
+        <hr class="modal-divider" />
+        <h4 class="stat-label" style="margin-bottom: 0.55rem;">Riwayat Transaksi</h4>
+        <div id="paymentHistoryList" class="payment-history-list"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-dialog="upgradeModal">Tutup</button>
+    </div>
+  </dialog>
+
+  <!-- 4. Modal Konfirmasi Universal (pengganti window.confirm) -->
+  <dialog id="confirmModal" class="glass-modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="confirmModalTitle" class="modal-title">Konfirmasi Tindakan</h3>
+      </div>
+      <button type="button" id="confirmCloseBtn" class="btn-close-modal" aria-label="Tutup modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmModalMessage" class="modal-note-text">Apakah Anda yakin ingin melanjutkan?</p>
+    </div>
+    <div class="modal-footer" style="gap: 0.6rem;">
+      <button type="button" id="confirmCancelBtn" class="btn btn-ghost">Batal</button>
+      <button type="button" id="confirmOkBtn" class="btn btn-danger">Ya, Lanjutkan</button>
+    </div>
+  </dialog>
+
+  <!-- 5. Modal Aksi Operasional Admin -->
+  <dialog id="adminActionModal" class="glass-modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="adminModalTitle" class="modal-title">Aksi Operasional User</h3>
+        <span id="adminModalSubtitle" class="modal-date">-</span>
+      </div>
+      <button type="button" class="btn-close-modal" data-close-dialog="adminActionModal" aria-label="Tutup modal">&times;</button>
+    </div>
+    <form id="adminActionForm" novalidate>
+      <div class="modal-body">
+        <div id="adminNameField" class="form-group hidden">
+          <label for="adminNewName">Nama Baru <span class="required">*</span></label>
+          <input type="text" id="adminNewName" maxlength="100" />
+          <small id="errorAdminName" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div id="adminPasswordField" class="form-group hidden">
+          <label for="adminNewPassword">Password Baru (min. 6 karakter) <span class="required">*</span></label>
+          <input type="password" id="adminNewPassword" minlength="6" maxlength="72" placeholder="Masukkan password baru" />
+          <small id="errorAdminPassword" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div id="adminRoleField" class="form-group hidden">
+          <label for="adminNewRole">Ubah Tier Langganan <span class="required">*</span></label>
+          <select id="adminNewRole">
+            <option value="FREE">FREE (maks. 10 jurnal baru)</option>
+            <option value="PREMIUM">PREMIUM (unlimited + analytics + CSV)</option>
+          </select>
+          <small class="file-hint">Downgrade tidak menghapus jurnal lama milik user.</small>
+          <small id="errorAdminRole" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div id="adminModalAlert" class="alert-banner hidden" role="alert"></div>
+      </div>
+      <div class="modal-footer" style="gap: 0.6rem;">
+        <button type="button" class="btn btn-ghost" data-close-dialog="adminActionModal">Batal</button>
+        <button type="submit" id="adminModalSubmitBtn" class="btn btn-primary" style="flex: none;">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Entry point ES Modules -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

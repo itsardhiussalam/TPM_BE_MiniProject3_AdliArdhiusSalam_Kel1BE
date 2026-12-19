@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — Asset Tracker Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-gold" aria-hidden="true"></div>
+  <div class="bg-orb orb-slate" aria-hidden="true"></div>
+
+  <header class="navbar glass-surface">
+    <div class="container navbar-content">
+      <div class="brand">
+        <span class="brand-badge">AT</span>
+        <div>
+          <h1 class="brand-title">Asset Tracker Journal</h1>
+          <p class="brand-subtitle">Manajemen Jurnal &amp; Analitik Portofolio</p>
+        </div>
+      </div>
+
+      <div id="asyncStatus" class="status-pill status-idle" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="asyncStatusText">Siap</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container auth-page">
+    <section class="glass-panel auth-card" aria-label="Autentikasi Pengguna">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tabLoginBtn" class="tab-btn active" role="tab" aria-selected="true">
+          Masuk
+        </button>
+        <button type="button" id="tabRegisterBtn" class="tab-btn" role="tab" aria-selected="false">
+          Daftar Akun
+        </button>
+      </div>
+
+      <!-- Form Login -->
+      <form id="loginForm" novalidate>
+        <div class="auth-heading">
+          <h2>Selamat Datang Kembali</h2>
+          <p>Masuk untuk mengelola jurnal aset dan memantau performa portofolio Anda.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="loginEmail">Email <span class="required">*</span></label>
+          <input
+            type="email"
+            id="loginEmail"
+            name="email"
+            placeholder="nama@domain.com"
+            autocomplete="email"
+            required
+          />
+          <small id="errorLoginEmail" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password <span class="required">*</span></label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="loginPassword"
+              name="password"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="btn-toggle-pass" data-toggle-target="loginPassword">Lihat</button>
+          </div>
+          <small id="errorLoginPassword" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div id="loginAlert" class="alert-banner hidden" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary">
+            Masuk ke Dashboard
+          </button>
+        </div>
+      </form>
+
+      <!-- Form Register -->
+      <form id="registerForm" class="hidden" novalidate>
+        <div class="auth-heading">
+          <h2>Buat Akun Baru</h2>
+          <p>Akun baru otomatis aktif di paket <strong>FREE</strong> (maks. 10 jurnal aset).</p>
+        </div>
+
+        <div class="form-group">
+          <label for="registerName">Nama Lengkap <span class="required">*</span></label>
+          <input
+            type="text"
+            id="registerName"
+            name="name"
+            placeholder="Contoh: Adli Ardhius"
+            autocomplete="name"
+            maxlength="100"
+            required
+          />
+          <small id="errorRegisterName" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="registerEmail">Email <span class="required">*</span></label>
+          <input
+            type="email"
+            id="registerEmail"
+            name="email"
+            placeholder="nama@domain.com"
+            autocomplete="email"
+            required
+          />
+          <small id="errorRegisterEmail" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="registerPassword">Password <span class="required">*</span></label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="registerPassword"
+              name="password"
+              placeholder="Minimal 6 karakter"
+              autocomplete="new-password"
+              minlength="6"
+              maxlength="72"
+              required
+            />
+            <button type="button" class="btn-toggle-pass" data-toggle-target="registerPassword">Lihat</button>
+          </div>
+          <small id="errorRegisterPassword" class="error-msg" aria-live="polite"></small>
+        </div>
+
+        <div id="registerAlert" class="alert-banner hidden" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="registerSubmitBtn" class="btn btn-primary">
+            Daftar Sekarang
+          </button>
+        </div>
+      </form>
+
+      <details class="auth-helper-details">
+        <summary>Info akun seed untuk pengujian lokal</summary>
+        <div class="auth-helper-list">
+          <span>FREE (9/10): free1@assettracker.local / free1</span>
+          <span>FREE (2/10): free2@assettracker.local / free2</span>
+          <span>FREE (0/10): free3@assettracker.local / free3</span>
+          <span>PREMIUM (12): premium1@assettracker.local / premium1</span>
+          <span>ADMIN: admin@assettracker.local / admin123</span>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id               Int            @id @default(autoincrement())
+  name             String         @db.VarChar(100)
+  email            String         @unique @db.VarChar(150)
+  password         String         @db.VarChar(255)
+  role             UserRole       @default(FREE)
+  avatarPath       String?        @db.VarChar(255)
+  premiumExpiresAt DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  journals         JournalEntry[]
+  payments         Payment[]
+}
+
+model AssetCategory {
+  id          Int            @id @default(autoincrement())
+  name        String         @unique @db.VarChar(50)
+  description String?        @db.VarChar(255)
+  createdAt   DateTime       @default(now())
+
+  journals    JournalEntry[]
+}
+
+model AssetPrice {
+  id           Int      @id @default(autoincrement())
+  ticker       String   @unique @db.VarChar(20)
+  assetName    String   @db.VarChar(100)
+  currentPrice Float
+  updatedAt    DateTime @updatedAt
+}
+
+model JournalEntry {
+  id              Int           @id @default(autoincrement())
+  ticker          String        @db.VarChar(20)
+  positionType    PositionType  @default(SPOT_BUY)
+  entryPrice      Float
+  confidenceScore Int
+  strategyNote    String?       @db.Text
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  categoryId      Int
+  category        AssetCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  userId          Int
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([categoryId])
+  @@index([ticker])
+}
+
+model Payment {
+  id        Int           @id @default(autoincrement())
+  orderCode String        @unique @db.VarChar(50)
+  amount    Int
+  method    String        @db.VarChar(50)
+  status    PaymentStatus @default(PENDING)
+  paidAt    DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum PositionType {
+  SPOT_BUY
+  LONG
+  SHORT
+}
+
+enum UserRole {
+  FREE
+  PREMIUM
+  ADMIN
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}

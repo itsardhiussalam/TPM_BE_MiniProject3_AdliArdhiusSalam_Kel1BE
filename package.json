@@ -1,0 +1,34 @@
+{
+  "name": "tpm-be-miniproject3-adliardhiussalam",
+  "version": "1.0.0",
+  "description": "Asset Tracker Journal — Mini Project 3 (Monolith Full-Stack with Express 5, Prisma 7, JWT, RBAC, Zod, Multer, Nodemailer)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "prisma:generate": "prisma generate --config prisma7.config.js",
+    "prisma:migrate": "prisma migrate dev --config prisma7.config.js",
+    "prisma:deploy": "prisma migrate deploy --config prisma7.config.js",
+    "prisma:seed": "prisma db seed --config prisma7.config.js",
+    "prisma:studio": "prisma studio --config prisma7.config.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mariadb": "^3.5.5",
+    "multer": "^2.0.0",
+    "nodemailer": "^7.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^7.10.1"
+  }
+}
