@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { env } from '../config/env.js';
 import { ERROR_CODES } from '../constants/errorCodes.js';
 import { sendError } from '../utils/responseHelper.js';

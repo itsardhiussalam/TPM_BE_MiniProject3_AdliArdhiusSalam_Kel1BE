@@ -41,29 +41,35 @@ export async function listUsers(req, res, next) {
 
     const skip = (page - 1) * limit;
 
-    const [total, users] = await Promise.all([
-      prisma.user.count({ where }),
-      prisma.user.findMany({
+    const [total, totalNonAdminUsers, users] = await Promise.all([
+    prisma.user.count({ where }),
+    prisma.user.count({
+        where: {
+        role: { not: 'ADMIN' },
+        },
+    }),
+    prisma.user.findMany({
         where,
         select: USER_SAFE_SELECT,
         orderBy: { id: 'asc' },
         skip,
         take: limit,
-      }),
+    }),
     ]);
 
     const totalPages = Math.max(1, Math.ceil(total / limit));
 
     return sendSuccess(res, {
-      statusCode: 200,
-      message: 'Daftar pengguna berhasil dimuat.',
-      data: {
+    statusCode: 200,
+    message: 'Daftar pengguna berhasil dimuat.',
+    data: {
         users,
+        totalNonAdminUsers,
         pagination: {
-          total,
-          page,
-          limit,
-          totalPages,
+            total,
+            page,
+            limit,
+            totalPages,
         },
       },
     });

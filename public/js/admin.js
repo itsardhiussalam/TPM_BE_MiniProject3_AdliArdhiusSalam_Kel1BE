@@ -43,9 +43,14 @@ async function loadAdminUsers(page = adminState.page) {
     });
 
     const res = await apiRequest(`/api/admin/users${qs}`);
-    const { users, pagination } = res.data;
+    const { users, totalNonAdminUsers, pagination } = res.data;
     adminState.totalPages = pagination?.totalPages || 1;
     adminState.page = pagination?.page || 1;
+
+    const totalUsersBadge = document.getElementById('adminTotalUsersBadge');
+    if (totalUsersBadge && typeof totalNonAdminUsers === 'number') {
+      totalUsersBadge.textContent = `Total User: ${totalNonAdminUsers}`;
+    }
 
     if (!users || users.length === 0) {
       empty.classList.remove('hidden');
@@ -89,7 +94,7 @@ function buildAdminRow(targetUser) {
 
   const btnRole = el('button', {
     type: 'button',
-    className: 'btn-icon',
+    className: 'btn-icon btn-role-toggle',
     textContent: targetUser.role === 'PREMIUM' ? 'Ke FREE' : 'Ke PRO',
     disabled: roleLocked ? 'disabled' : undefined,
     title: roleLocked ? 'Role akun ini tidak dapat diubah' : 'Ubah tier FREE <-> PREMIUM',

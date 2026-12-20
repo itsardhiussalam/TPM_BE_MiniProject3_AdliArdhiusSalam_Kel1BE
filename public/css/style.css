@@ -1843,4 +1843,40 @@ textarea.input-error {
   .auth-card {
     padding: 1.4rem;
   }
+
+
+  /* Sejajarkan kolom tombol aksi di tabel admin */
+#adminSection .action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+#adminSection .action-group .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+#adminSection .btn-role-toggle {
+  min-width: 78px;
+}
+
+/* Badge jumlah user hijau di pojok kanan atas panel admin */
+.admin-user-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  white-space: nowrap;
+}
 }
