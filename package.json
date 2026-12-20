@@ -7,11 +7,11 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "prisma:generate": "prisma generate --config prisma7.config.js",
-    "prisma:migrate": "prisma migrate dev --config prisma7.config.js",
+    "prisma:generate": "prisma generate --config prisma.config.js",
+    "prisma:migrate": "prisma migrate dev --config prisma.config.js",
     "prisma:deploy": "prisma migrate deploy --config prisma7.config.js",
-    "prisma:seed": "prisma db seed --config prisma7.config.js",
-    "prisma:studio": "prisma studio --config prisma7.config.js"
+    "prisma:seed": "prisma db seed --config prisma.config.js",
+    "prisma:studio": "prisma studio --config prisma.config.js"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",

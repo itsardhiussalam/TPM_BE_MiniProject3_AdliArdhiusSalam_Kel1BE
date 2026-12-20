@@ -10,10 +10,6 @@ export function ensureUploadDir() {
   }
 }
 
-/**
- * Resolve nama file / path "/uploads/..." secara aman agar kebal dari path traversal.
- * Mengembalikan null jika path keluar dari folder uploads/.
- */
 export function resolveSafeUploadPath(storedPathOrFilename) {
   if (!storedPathOrFilename || typeof storedPathOrFilename !== 'string') {
     return null;
@@ -22,20 +18,27 @@ export function resolveSafeUploadPath(storedPathOrFilename) {
     return null;
   }
 
-  const normalized = storedPathOrFilename
-    .replace(/\\/g, '/')
-    .replace(/^\/?uploads\//i, '')
-    .trim();
+  const slashNormalized = storedPathOrFilename.trim().replace(/\\/g, '/');
+  if (!slashNormalized) return null;
 
-  if (!normalized) return null;
+  const isUploadRelativeUrl = /^\/?uploads\//i.test(slashNormalized);
+  const relativePart = slashNormalized.replace(/^\/?uploads\//i, '').trim();
+  if (!relativePart) return null;
 
-  // Jika input adalah path absolut di dalam UPLOAD_DIR (mis. req.file.path dari Multer)
-  const candidate = path.isAbsolute(storedPathOrFilename)
-    ? path.resolve(storedPathOrFilename)
-    : path.resolve(UPLOAD_DIR, normalized);
+  const baseDir = path.resolve(UPLOAD_DIR);
 
-  const relative = path.relative(UPLOAD_DIR, candidate);
-  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
+  const candidate =
+    isUploadRelativeUrl || !path.isAbsolute(slashNormalized)
+      ? path.resolve(baseDir, relativePart)
+      : path.resolve(slashNormalized);
+
+  const relative = path.relative(baseDir, candidate);
+  if (
+    !relative ||
+    relative === '..' ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  ) {
     return null;
   }
 

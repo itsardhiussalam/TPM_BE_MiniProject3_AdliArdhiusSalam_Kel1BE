@@ -62,12 +62,12 @@ const assetPricesData = [
 ];
 
 const usersSeed = [
-  { name: 'free1', email: 'free1@assettracker.local', plainPassword: 'free1', role: 'FREE' },
-  { name: 'free2', email: 'free2@assettracker.local', plainPassword: 'free2', role: 'FREE' },
-  { name: 'free3', email: 'free3@assettracker.local', plainPassword: 'free3', role: 'FREE' },
-  { name: 'premium1', email: 'premium1@assettracker.local', plainPassword: 'premium1', role: 'PREMIUM' },
-  { name: 'premium2', email: 'premium2@assettracker.local', plainPassword: 'premium2', role: 'PREMIUM' },
-  { name: 'premium3', email: 'premium3@assettracker.local', plainPassword: 'premium3', role: 'PREMIUM' },
+  { name: 'free1', email: 'free1@assettracker.local', plainPassword: 'free123', role: 'FREE' },
+  { name: 'free2', email: 'free2@assettracker.local', plainPassword: 'free234', role: 'FREE' },
+  { name: 'free3', email: 'free3@assettracker.local', plainPassword: 'free345', role: 'FREE' },
+  { name: 'premium1', email: 'premium1@assettracker.local', plainPassword: 'premium123', role: 'PREMIUM' },
+  { name: 'premium2', email: 'premium2@assettracker.local', plainPassword: 'premium234', role: 'PREMIUM' },
+  { name: 'premium3', email: 'premium3@assettracker.local', plainPassword: 'premium345', role: 'PREMIUM' },
   { name: 'admin', email: 'admin@assettracker.local', plainPassword: 'admin123', role: 'ADMIN' },
 ];
 
@@ -108,6 +108,7 @@ async function main() {
         name: u.name,
         password: hashedPassword,
         role: u.role,
+        premiumExpiresAt
       },
       create: {
         name: u.name,

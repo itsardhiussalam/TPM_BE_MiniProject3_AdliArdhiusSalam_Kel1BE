@@ -3,17 +3,9 @@ import { env } from '../config/env.js';
 import { ERROR_CODES } from '../constants/errorCodes.js';
 import { AppError } from '../utils/AppError.js';
 import { prisma } from '../utils/prismaClient.js';
+import { USER_SAFE_SELECT,syncExpiredPremiumUser} from '../utils/subscriptionHelper.js'
 
-export const USER_SAFE_SELECT = Object.freeze({
-  id: true,
-  name: true,
-  email: true,
-  role: true,
-  avatarPath: true,
-  premiumExpiresAt: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export  {USER_SAFE_SELECT};
 
 export async function authMiddleware(req, _res, next) {
   try {
@@ -42,17 +34,18 @@ export async function authMiddleware(req, _res, next) {
       return next(AppError.fromCode(ERROR_CODES.TOKEN_INVALID));
     }
 
-    // WAJIB ambil role terbaru langsung dari database, bukan hanya dari payload JWT
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: USER_SAFE_SELECT,
     });
 
     if (!user) {
-      return next(AppError.fromCode(ERROR_CODES.TOKEN_INVALID, 'Akun pengguna tidak lagi terdaftar.'));
+      return next(
+        AppError.fromCode(ERROR_CODES.TOKEN_INVALID, 'Akun pengguna tidak lagi terdaftar.'),
+      );
     }
 
-    req.user = user;
+    req.user = await syncExpiredPremiumUser(user);
     return next();
   } catch (error) {
     return next(error);
