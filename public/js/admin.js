@@ -94,10 +94,12 @@ function buildAdminRow(targetUser) {
 
   const btnRole = el('button', {
     type: 'button',
-    className: 'btn-icon btn-role-toggle',
-    textContent: targetUser.role === 'PREMIUM' ? 'Ke FREE' : 'Ke PRO',
+    className: 'btn-icon edit',
+    textContent: 'Status',
     disabled: roleLocked ? 'disabled' : undefined,
-    title: roleLocked ? 'Role akun ini tidak dapat diubah' : 'Ubah tier FREE <-> PREMIUM',
+    title: roleLocked
+      ? 'Role akun ini tidak dapat diubah'
+      : 'Ubah status langganan (FREE <-> PREMIUM)',
     onClick: () => openAdminActionModal('role', targetUser),
   });
 
