@@ -9,7 +9,7 @@
     "dev": "nodemon src/server.js",
     "prisma:generate": "prisma generate --config prisma.config.js",
     "prisma:migrate": "prisma migrate dev --config prisma.config.js",
-    "prisma:deploy": "prisma migrate deploy --config prisma7.config.js",
+    "prisma:deploy": "prisma migrate deploy --config prisma.config.js",
     "prisma:seed": "prisma db seed --config prisma.config.js",
     "prisma:studio": "prisma studio --config prisma.config.js"
   },
